@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Skin I'm In: Interactive Companion</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Neutrals & Earth Tones (Calm Harmony) 
+         Background: #FAFAF9 (Warm Gray/Paper)
+         Primary Text: #422006 (Dark Brown)
+         Accents: #A87954 (Bronze/Clay), #E7E5E4 (Stone)
+    -->
+
+    <!-- Application Structure Plan: 
+         1. Hero Section: Title and Book Metadata.
+         2. Character Nexus: Interactive grid to explore protagonists and antagonists.
+         3. Narrative Analytics: Data visualizations (Line & Radar charts) to show the emotional arc and shifting influences.
+         4. The Dual Self: Interactive comparison tool for Maleeka vs. Akeelma.
+         5. Thematic Timeline: A scrollable summary of key events.
+         
+         Why this structure? The book is character-driven and internal. The structure moves from the "Who" (Characters) to the "How" (Analytics of change) to the "Meaning" (Themes/Akeelma), mirroring Maleeka's journey from surface-level survival to deep self-reflection.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Confidence Tracker (Line Chart): Visualizes the fluctuation of Maleeka's self-esteem, a core metric of the plot.
+         - Influence Radar (Radar Chart): Shows the "shape" of Maleeka's world changing from Char-centric to Self/Mentor-centric.
+         - Interaction: Click events on character cards to reveal hidden depth (backstory/conflict).
+         - Justification: Charts allow users to see the *progress* of the character arc instantly, which text alone might miss.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAFAF9;
+            color: #422006;
+        }
+        
+        h1, h2, h3, .serif-font {
+            font-family: 'Lora', serif;
+        }
+
+        /* Chart Container Styling - MANDATORY COMPLIANCE */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Constrain width for readability */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px; /* Prevent vertical overflow */
+        }
+
+        /* Custom Scrollbar for text panels */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #E7E5E4;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #A87954;
+            border-radius: 20px;
+        }
+
+        /* Interactive Card Hover Effects */
+        .char-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .char-card:hover, .char-card.active {
+            background-color: #fff;
+            border-left: 4px solid #A87954;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transform: translateX(4px);
+        }
+
+        /* Tab Transitions */
+        .tab-btn {
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #422006;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-[#E7E5E4] border-b border-[#D6D3D1] py-8">
+        <div class="container mx-auto px-4 max-w-5xl text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 text-[#422006]">The Skin I'm In</h1>
+            <p class="text-xl serif-font italic text-[#78350F]">An Interactive Study Companion</p>
+            <div class="mt-6 flex justify-center gap-4 text-sm font-semibold uppercase tracking-wide text-[#78350F]">
+                <span>Sharon G. Flake</span>
+                <span>•</span>
+                <span>1998</span>
+                <span>•</span>
+                <span>Realistic Fiction</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-[#F5F5F4] sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 max-w-5xl overflow-x-auto">
+            <div class="flex justify-center space-x-8 py-4 min-w-max">
+                <button onclick="scrollToSection('characters')" class="hover:text-[#A87954] transition-colors">Characters</button>
+                <button onclick="scrollToSection('analytics')" class="hover:text-[#A87954] transition-colors">Arc Analytics</button>
+                <button onclick="scrollToSection('duality')" class="hover:text-[#A87954] transition-colors">Mirror & Diary</button>
+                <button onclick="scrollToSection('timeline')" class="hover:text-[#A87954] transition-colors">Timeline</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto px-4 max-w-6xl py-8 space-y-16">
+
+        <!-- Introduction -->
+        <section class="text-center max-w-3xl mx-auto">
+            <p class="text-lg leading-relaxed text-gray-700 serif-font">
+                Maleeka Madison is a seventh-grader fighting to define her own beauty in a world that tells her she is "too black." 
+                This interactive dashboard explores her journey from hiding behind others to standing tall in her own skin. 
+                Use the tools below to analyze the characters that shape her world, track the rise of her self-esteem, and understand 
+                the power of her voice.
+            </p>
+        </section>
+
+        <!-- SECTION 1: Character Nexus -->
+        <section id="characters" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-[#A87954] pl-4">
+                <h2 class="text-3xl font-bold mb-2">Character Nexus</h2>
+                <p class="text-gray-600 max-w-2xl">
+                    The relationships in *The Skin I'm In* define the conflict. Maleeka is pulled between positive mentors and negative peer pressure. 
+                    Select a character below to reveal their role, motivation, and impact on Maleeka's life.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-auto md:h-[500px]">
+                <!-- Character List -->
+                <div class="col-span-1 bg-[#F5F5F4] rounded-lg p-4 overflow-y-auto custom-scroll space-y-2 h-full shadow-inner" id="char-list">
+                    <!-- JS will populate this -->
+                </div>
+
+                <!-- Character Detail Panel -->
+                <div class="col-span-1 md:col-span-2 bg-white rounded-lg shadow-md p-8 border border-gray-100 flex flex-col justify-center relative overflow-hidden">
+                    <div id="char-detail-content" class="relative z-10">
+                        <div class="text-center text-gray-400 mt-20">Select a character to view details</div>
+                    </div>
+                    <!-- Decorative background element -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-[#F5F5F4] rounded-bl-full -z-0 opacity-50"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Narrative Analytics -->
+        <section id="analytics" class="scroll-mt-24 bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+            <div class="mb-8 border-l-4 border-[#A87954] pl-4">
+                <h2 class="text-3xl font-bold mb-2">Narrative Analytics</h2>
+                <p class="text-gray-600 max-w-3xl">
+                    Maleeka's journey is not a straight line. It is a turbulent arc of self-discovery. 
+                    The charts below quantify the emotional shifts in the novel, visualizing how her self-esteem fluctuates with events and how the "weight" of influence shifts from negative peers to her own internal strength.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                
+                <!-- Chart 1: Confidence Tracker -->
+                <div class="flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-center">Maleeka's Self-Esteem Arc</h3>
+                    <p class="text-sm text-gray-500 text-center mb-4">Tracking emotional highs and lows by chapter groups</p>
+                    <div class="chart-container bg-[#FAFAF9] rounded-lg border border-gray-100 p-2">
+                        <canvas id="confidenceChart"></canvas>
+                    </div>
+                    <div class="mt-4 bg-[#F5F5F4] p-3 rounded text-sm text-gray-700">
+                        <strong>Insight:</strong> Notice the dip during the "Escalation" phase when Maleeka relies on Char, and the sharp rise after the climax where she finally speaks up.
+                    </div>
+                </div>
+
+                <!-- Chart 2: Influence Radar -->
+                <div class="flex flex-col">
+                    <h3 class="text-xl font-semibold mb-2 text-center">Shifting Influences</h3>
+                    <p class="text-sm text-gray-500 text-center mb-4">Comparing who holds power over Maleeka: Start vs. End</p>
+                    
+                    <!-- Toggle Controls -->
+                    <div class="flex justify-center space-x-4 mb-2">
+                        <button id="btn-start" class="px-3 py-1 text-xs bg-[#A87954] text-white rounded shadow-sm">Beginning</button>
+                        <button id="btn-end" class="px-3 py-1 text-xs bg-gray-200 text-gray-600 hover:bg-gray-300 rounded shadow-sm">Conclusion</button>
+                    </div>
+
+                    <div class="chart-container bg-[#FAFAF9] rounded-lg border border-gray-100 p-2">
+                        <canvas id="influenceChart"></canvas>
+                    </div>
+                    <div id="radar-insight" class="mt-4 bg-[#F5F5F4] p-3 rounded text-sm text-gray-700">
+                        <!-- JS updates this text -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: The Mirror & The Diary -->
+        <section id="duality" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-[#A87954] pl-4">
+                <h2 class="text-3xl font-bold mb-2">The Mirror & The Diary</h2>
+                <p class="text-gray-600 max-w-2xl">
+                    Maleeka processes her trauma through "Akeelma," a fictional slave girl she writes about in her diary. 
+                    This section contrasts Maleeka's harsh reality with the inner wisdom she discovers through writing.
+                    Click the tabs to explore different themes.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-200 bg-[#F5F5F4]">
+                    <button class="flex-1 py-4 text-center font-serif text-lg hover:bg-white transition-colors tab-btn active" onclick="switchTheme('beauty', this)">Theme: Beauty</button>
+                    <button class="flex-1 py-4 text-center font-serif text-lg hover:bg-white transition-colors tab-btn" onclick="switchTheme('freedom', this)">Theme: Freedom</button>
+                    <button class="flex-1 py-4 text-center font-serif text-lg hover:bg-white transition-colors tab-btn" onclick="switchTheme('love', this)">Theme: Love</button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200 min-h-[300px]">
+                    
+                    <!-- Maleeka's Reality -->
+                    <div class="p-8 bg-white">
+                        <h4 class="text-sm font-bold uppercase tracking-widest text-gray-400 mb-4">Maleeka's Reality</h4>
+                        <div id="maleeka-text" class="prose">
+                            <!-- JS content -->
+                        </div>
+                    </div>
+
+                    <!-- Akeelma's Diary -->
+                    <div class="p-8 bg-[#fffaf0]">
+                        <h4 class="text-sm font-bold uppercase tracking-widest text-[#A87954] mb-4">Akeelma's Diary (Writing)</h4>
+                        <div id="akeelma-text" class="prose font-serif italic text-gray-800">
+                            <!-- JS content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Timeline -->
+        <section id="timeline" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-[#A87954] pl-4">
+                <h2 class="text-3xl font-bold mb-2">Plot Timeline</h2>
+                <p class="text-gray-600 max-w-2xl">
+                    A chronological overview of the key events that shape the story. Follow the path from the arrival of the new teacher to the final resolution.
+                </p>
+            </div>
+
+            <div class="relative border-l-2 border-[#D6D3D1] ml-4 md:ml-6 space-y-8" id="timeline-container">
+                <!-- JS will populate timeline events -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#291A12] text-[#A8A29E] py-12 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-4 text-lg serif-font text-[#E7E5E4]">"Black is the skin I'm in!"</p>
+            <p class="text-sm">Based on the novel by Sharon G. Flake</p>
+            <p class="text-xs mt-8 opacity-50">Interactive Study Guide Generated via Canvas</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORE ---
+        const appData = {
+            characters: [
+                {
+                    id: 'maleeka',
+                    name: 'Maleeka Madison',
+                    role: 'Protagonist',
+                    traits: ['Intelligent (Math Whiz)', 'Insecure', 'Observant', 'Writer'],
+                    desc: 'A seventh-grader struggling with self-hatred due to colorism and bullying. She believes she is ugly because of her "blue-black" skin. She initially hides behind Char\'s clothes but learns to define beauty for herself.',
+                    quote: '"Black is the skin I\'m in!"'
+                },
+                {
+                    id: 'saunders',
+                    name: 'Miss Saunders',
+                    role: 'Mentor / Catalyst',
+                    traits: ['Wealthy', 'Confident', 'Demanding', 'Resilient'],
+                    desc: 'The new teacher with a successful corporate background and a large white birthmark on her face. She wears her difference with pride and forces students to face their insecurities. She sees Maleeka\'s potential.',
+                    quote: '"Maleeka, your skin is pretty. Like a blue-black sky after it\'s rained and rained."'
+                },
+                {
+                    id: 'char',
+                    name: 'Charlese "Char" Jones',
+                    role: 'Antagonist',
+                    traits: ['Manipulative', 'Stylish', 'Cruel', 'Troubled'],
+                    desc: 'The toughest girl in school. Represents negative peer pressure. She "buys" Maleeka\'s loyalty with designer clothes. Lives with her sister JuJu. Eventually sent away to Alabama.',
+                    quote: '"You gonna be a slave, or your own master?"'
+                },
+                {
+                    id: 'caleb',
+                    name: 'Caleb Jamaal Assam',
+                    role: 'Love Interest / Positive Peer',
+                    traits: ['Intelligent', 'Kind', 'Socially Conscious', 'Poet'],
+                    desc: 'Likes Maleeka for who she is. He made a mistake by abandoning her on a bus trip once due to peer pressure, but works hard to regain her trust. Writes poetry for her.',
+                    quote: '"My sweet dark chocolate candy girl."'
+                },
+                {
+                    id: 'johnjohn',
+                    name: 'John-John McIntyre',
+                    role: 'Bully',
+                    traits: ['Insecure', 'Jealous', 'Short'],
+                    desc: 'Relentlessly bullies Maleeka. It is revealed he does this not just because of her skin, but because he was jealous of her academic success in 2nd grade. The dynamic shifts when Maleeka defends him.',
+                    quote: 'Teases Maleeka about being "too black."'
+                },
+                {
+                    id: 'momma',
+                    name: 'Momma',
+                    role: 'Family',
+                    traits: ['Eccentric', 'Loving', 'Grieving', 'Resilient'],
+                    desc: 'Copes with her husband\'s death through obsessive, poor sewing. She loves Maleeka fiercely but struggles to move on from her grief until the end of the book.',
+                    quote: 'Seams stressfully to cope with loss.'
+                }
+            ],
+            themes: {
+                beauty: {
+                    maleeka: "Struggles with feeling 'too black' and ugly compared to lighter-skinned girls. Hides in Char's clothes.",
+                    akeelma: "Reflects on her physical state as a slave, but finds connection with Kinjari who sees her worth beyond her chains."
+                },
+                freedom: {
+                    maleeka: "Feeling trapped by Char's demands and the school's social hierarchy. Desires to break free from the 'slave' role in their friendship.",
+                    akeelma: "Literal enslavement, yet maintaining a free mind and spirit through her connection to her past and her writing."
+                },
+                love: {
+                    maleeka: "Confused by Caleb's attention. Afraid to trust due to past betrayal. Needs to learn to love herself first.",
+                    akeelma: "Finds solace in Kinjari's love, which validates her humanity in an inhumane system."
+                }
+            },
+            timeline: [
+                { title: "The Arrival", range: "Ch 1-5", text: "Miss Saunders arrives. Maleeka describes her 'freak' status and strategy of hiding behind Char's clothes. The diary assignment begins." },
+                { title: "Escalation & The Haircut", range: "Ch 6-10", text: "Maleeka cuts her hair short to change her image but is still teased. She gets into a fight with Daphne and starts working in the office." },
+                { title: "The Lunchroom Incident", range: "Ch 11-15", text: "Maleeka endures humiliation with a tainted burger. John-John reveals his jealousy dates back to 2nd grade." },
+                { title: "Trauma & Reconciliation", range: "Ch 16-20", text: "Maleeka is assaulted by boys after a party. She reconnects with Caleb in detention. She overhears Miss Saunders' vulnerability." },
+                { title: "The Breaking Point", range: "Ch 21-25", text: "Char, failing school, forces Maleeka to vandalize Miss Saunders' classroom. Maleeka burns money, and curtains catch fire." },
+                { title: "The Climax", range: "Ch 31-32", text: "Maleeka saves John-John from a beating. She returns to school and finally stands up to Char, shouting 'Black is the skin I'm in!'" }
+            ]
+        };
+
+        // --- CHART CONFIG ---
+        let confidenceChartInstance = null;
+        let influenceChartInstance = null;
+
+        // Chart 1: Confidence Data
+        const confidenceData = {
+            labels: ['Intro (Ch 1-5)', 'Haircut (Ch 6-10)', 'Lunchroom (Ch 11-15)', 'Party/Assault (Ch 16-20)', 'The Fire (Ch 21-25)', 'Suspension (Ch 26-30)', 'Climax (Ch 31-32)'],
+            datasets: [{
+                label: 'Self-Esteem Level (1-10)',
+                data: [2, 4, 3, 2, 1, 6, 9], // Estimated values based on plot
+                borderColor: '#A87954',
+                backgroundColor: 'rgba(168, 121, 84, 0.2)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#422006'
+            }]
+        };
+
+        // Chart 2: Influence Data
+        const influenceStartData = [9, 2, 3, 5, 2]; // Char, Caleb, Saunders, Momma, Self
+        const influenceEndData = [1, 8, 8, 7, 10];
+        const influenceLabels = ['Char (Peer Pressure)', 'Caleb (Love)', 'Miss Saunders (Mentor)', 'Momma (Family)', 'Internal Voice (Self)'];
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCharacterList();
+            renderTimeline();
+            initCharts();
+            // Load first theme
+            switchTheme('beauty', document.querySelector('.tab-btn')); 
+            // Load first character
+            showCharacter(0);
+        });
+
+        // --- FUNCTIONAL LOGIC ---
+
+        function renderCharacterList() {
+            const container = document.getElementById('char-list');
+            appData.characters.forEach((char, index) => {
+                const div = document.createElement('div');
+                div.className = `char-card p-4 rounded cursor-pointer border border-gray-200 bg-white group`;
+                div.onclick = () => showCharacter(index);
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-[#422006] group-hover:text-[#A87954]">${char.name}</h3>
+                        <span class="text-xs font-semibold px-2 py-1 bg-gray-100 rounded text-gray-500">${char.role}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showCharacter(index) {
+            const char = appData.characters[index];
+            const detailContainer = document.getElementById('char-detail-content');
+            
+            // Highlight active in list
+            document.querySelectorAll('.char-card').forEach((el, i) => {
+                if(i === index) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            detailContainer.innerHTML = `
+                <h2 class="text-3xl font-serif font-bold text-[#422006] mb-1">${char.name}</h2>
+                <div class="text-[#A87954] font-semibold mb-6 uppercase tracking-wide text-sm">${char.role}</div>
+                
+                <div class="mb-6">
+                    <p class="text-gray-700 leading-relaxed text-lg">${char.desc}</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <h4 class="font-bold text-gray-900 mb-2 border-b border-gray-200 pb-1">Key Traits</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            ${char.traits.map(t => `<li>${t}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-900 mb-2 border-b border-gray-200 pb-1">Key Quote/Action</h4>
+                        <p class="italic text-gray-600 bg-[#FAFAF9] p-3 rounded border-l-2 border-[#A87954]">
+                            ${char.quote}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initCharts() {
+            // Line Chart
+            const ctx1 = document.getElementById('confidenceChart').getContext('2d');
+            confidenceChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: confidenceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 10, title: { display: true, text: 'Self-Esteem' } },
+                        x: { ticks: { maxRotation: 45, minRotation: 45 } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Radar Chart
+            const ctx2 = document.getElementById('influenceChart').getContext('2d');
+            influenceChartInstance = new Chart(ctx2, {
+                type: 'radar',
+                data: {
+                    labels: influenceLabels,
+                    datasets: [{
+                        label: 'Influence Level',
+                        data: influenceStartData,
+                        fill: true,
+                        backgroundColor: 'rgba(168, 121, 84, 0.4)',
+                        borderColor: '#A87954',
+                        pointBackgroundColor: '#422006',
+                        pointBorderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#E7E5E4' },
+                            grid: { color: '#E7E5E4' },
+                            pointLabels: { font: { size: 11, family: 'Inter' }, color: '#422006' },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Update Radar Text initially
+            updateRadarInsight(true);
+
+            // Radar Buttons
+            document.getElementById('btn-start').addEventListener('click', () => updateRadar(true));
+            document.getElementById('btn-end').addEventListener('click', () => updateRadar(false));
+        }
+
+        function updateRadar(isStart) {
+            influenceChartInstance.data.datasets[0].data = isStart ? influenceStartData : influenceEndData;
+            influenceChartInstance.data.datasets[0].backgroundColor = isStart ? 'rgba(168, 121, 84, 0.4)' : 'rgba(66, 32, 6, 0.4)';
+            influenceChartInstance.data.datasets[0].borderColor = isStart ? '#A87954' : '#422006';
+            influenceChartInstance.update();
+
+            // Button Styles
+            const btnStart = document.getElementById('btn-start');
+            const btnEnd = document.getElementById('btn-end');
+            
+            if(isStart) {
+                btnStart.className = "px-3 py-1 text-xs bg-[#A87954] text-white rounded shadow-sm";
+                btnEnd.className = "px-3 py-1 text-xs bg-gray-200 text-gray-600 hover:bg-gray-300 rounded shadow-sm";
+            } else {
+                btnStart.className = "px-3 py-1 text-xs bg-gray-200 text-gray-600 hover:bg-gray-300 rounded shadow-sm";
+                btnEnd.className = "px-3 py-1 text-xs bg-[#422006] text-white rounded shadow-sm";
+            }
+
+            updateRadarInsight(isStart);
+        }
+
+        function updateRadarInsight(isStart) {
+            const container = document.getElementById('radar-insight');
+            if(isStart) {
+                container.innerHTML = `<strong>Beginning:</strong> Char (Peer Pressure) dominates Maleeka's life. Her internal voice and connection to positive mentors (Miss Saunders) are weak.`;
+            } else {
+                container.innerHTML = `<strong>Conclusion:</strong> Peer pressure collapses. Maleeka's "Self" and "Family/Mentor" influences expand, creating a balanced, healthy support system.`;
+            }
+        }
+
+        function switchTheme(themeKey, btnElement) {
+            // Update Text
+            const maleekaText = document.getElementById('maleeka-text');
+            const akeelmaText = document.getElementById('akeelma-text');
+            
+            const theme = appData.themes[themeKey];
+            maleekaText.innerHTML = `<p class="leading-relaxed text-gray-700">${theme.maleeka}</p>`;
+            akeelmaText.innerHTML = `<p class="leading-relaxed text-[#5D4037] relative pl-6"><span class="absolute left-0 top-0 text-3xl opacity-30">“</span>${theme.akeelma}</p>`;
+
+            // Update Buttons
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            appData.timeline.forEach(event => {
+                const item = document.createElement('div');
+                item.className = "relative pl-8";
+                item.innerHTML = `
+                    <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#A87954] border-2 border-[#FAFAF9]"></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-2">
+                            <h3 class="font-bold text-lg text-[#422006]">${event.title}</h3>
+                            <span class="text-xs font-semibold text-[#A87954] bg-[#faf0e6] px-2 py-1 rounded">${event.range}</span>
+                        </div>
+                        <p class="text-gray-600">${event.text}</p>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
