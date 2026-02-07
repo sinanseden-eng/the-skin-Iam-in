@@ -22,19 +22,11 @@
 
     <!-- Application Structure Plan: 
          1. Hero Section: Title and Book Metadata.
-         2. Character Nexus: Interactive grid to explore protagonists and antagonists.
-         3. Narrative Analytics: Data visualizations (Line & Radar charts) to show the emotional arc and shifting influences.
-         4. The Dual Self: Interactive comparison tool for Maleeka vs. Akeelma.
-         5. Thematic Timeline: A scrollable summary of key events.
-         
-         Why this structure? The book is character-driven and internal. The structure moves from the "Who" (Characters) to the "How" (Analytics of change) to the "Meaning" (Themes/Akeelma), mirroring Maleeka's journey from surface-level survival to deep self-reflection.
-    -->
-
-    <!-- Visualization & Content Choices:
-         - Confidence Tracker (Line Chart): Visualizes the fluctuation of Maleeka's self-esteem, a core metric of the plot.
-         - Influence Radar (Radar Chart): Shows the "shape" of Maleeka's world changing from Char-centric to Self/Mentor-centric.
-         - Interaction: Click events on character cards to reveal hidden depth (backstory/conflict).
-         - Justification: Charts allow users to see the *progress* of the character arc instantly, which text alone might miss.
+         2. Reading Guide (NEW): A2-B1 support for Ch 1-5 with page ranges.
+         3. Character Nexus: Interactive grid to explore protagonists and antagonists.
+         4. Narrative Analytics: Data visualizations (Line & Radar charts) to show the emotional arc and shifting influences.
+         5. The Dual Self: Interactive comparison tool for Maleeka vs. Akeelma.
+         6. Thematic Timeline: A scrollable summary of key events.
     -->
 
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
@@ -116,6 +108,7 @@
     <nav class="bg-[#F5F5F4] sticky top-0 z-50 shadow-sm">
         <div class="container mx-auto px-4 max-w-5xl overflow-x-auto">
             <div class="flex justify-center space-x-8 py-4 min-w-max">
+                <button onclick="scrollToSection('reading-guide')" class="hover:text-[#A87954] transition-colors font-semibold text-[#A87954]">Reading Guide (Ch 1-5)</button>
                 <button onclick="scrollToSection('characters')" class="hover:text-[#A87954] transition-colors">Characters</button>
                 <button onclick="scrollToSection('analytics')" class="hover:text-[#A87954] transition-colors">Arc Analytics</button>
                 <button onclick="scrollToSection('duality')" class="hover:text-[#A87954] transition-colors">Mirror & Diary</button>
@@ -134,6 +127,167 @@
                 Use the tools below to analyze the characters that shape her world, track the rise of her self-esteem, and understand 
                 the power of her voice.
             </p>
+        </section>
+
+        <!-- SECTION: Reading Guide (Ch 1-5) -->
+        <section id="reading-guide" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-[#A87954] pl-4">
+                <h2 class="text-3xl font-bold mb-2">Reading Guide: Chapters 1-5</h2>
+                <p class="text-gray-600 max-w-2xl">
+                    A comprehensive guide for ESL readers (B1 Level) covering the vocabulary and events of the first five chapters.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Vocabulary Card -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex flex-col h-[600px]">
+                    <h3 class="text-xl font-bold text-[#422006] mb-4 flex items-center flex-shrink-0">
+                        <span class="bg-[#A87954] text-white text-xs px-2 py-1 rounded mr-2">VOCABULARY</span>
+                        Words & Expressions
+                    </h3>
+                    <div class="space-y-4 overflow-y-auto custom-scroll pr-2">
+                        
+                        <!-- Word 1 -->
+                        <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Spacey</span> <span class="text-gray-400 italic text-sm">(adj) - Informal</span>
+                            <p class="text-gray-600 mt-1">Acting strange, dreamy, or like your mind is somewhere else.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"She was so tired she acted spacey and forgot her own name."</p>
+                        </div>
+
+                        <!-- Word 2 -->
+                        <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Whiz</span> <span class="text-gray-400 italic text-sm">(noun) - Informal</span>
+                            <p class="text-gray-600 mt-1">Someone who is very intelligent or fast at a specific subject (like math or computers).</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"Maleeka is a math whiz; she solves problems in seconds."</p>
+                        </div>
+
+                        <!-- Word 3 -->
+                        <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Stash</span> <span class="text-gray-400 italic text-sm">(verb) - Informal</span>
+                            <p class="text-gray-600 mt-1">To hide something in a safe place for later.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"I stash my candy under the bed so my brother won't find it."</p>
+                        </div>
+
+                         <!-- Word 4 -->
+                         <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Strut</span> <span class="text-gray-400 italic text-sm">(verb)</span>
+                            <p class="text-gray-600 mt-1">To walk in a proud, confident way to show off.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"The model struts down the runway in her new dress."</p>
+                        </div>
+
+                        <!-- Word 5 -->
+                        <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Butt in</span> <span class="text-gray-400 italic text-sm">(verb) - Phrasal</span>
+                            <p class="text-gray-600 mt-1">To interrupt a conversation or situation where you are not welcome.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"Please don't butt in while the teacher is talking."</p>
+                        </div>
+
+                        <!-- Word 6 -->
+                        <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Sassy</span> <span class="text-gray-400 italic text-sm">(adj)</span>
+                            <p class="text-gray-600 mt-1">Rude, but also lively, smart, and confident.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"She gave a sassy answer that made the whole class laugh."</p>
+                        </div>
+
+                         <!-- Word 7 -->
+                         <div class="border-b border-gray-100 pb-2">
+                            <span class="font-bold text-lg text-[#78350F]">Mouth off</span> <span class="text-gray-400 italic text-sm">(verb) - Informal</span>
+                            <p class="text-gray-600 mt-1">To talk to someone in a rude or disrespectful way.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"If you mouth off to your parents, you might get in trouble."</p>
+                        </div>
+
+                        <!-- Word 8 -->
+                        <div>
+                            <span class="font-bold text-lg text-[#78350F]">Raggedy</span> <span class="text-gray-400 italic text-sm">(adj)</span>
+                            <p class="text-gray-600 mt-1">Old, torn, and in bad condition.</p>
+                            <p class="text-sm text-[#A87954] italic mt-1">"He refused to wear the raggedy old coat."</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Questions Card -->
+                <div class="bg-[#F5F5F4] rounded-lg shadow-inner p-6 flex flex-col h-[600px]">
+                    <h3 class="text-xl font-bold text-[#422006] mb-4 flex items-center flex-shrink-0">
+                        <span class="bg-[#422006] text-white text-xs px-2 py-1 rounded mr-2">COMPREHENSION</span>
+                        Guiding Questions
+                    </h3>
+                    
+                    <div class="space-y-6 overflow-y-auto custom-scroll pr-2">
+                        
+                        <!-- Group 1 -->
+                        <div>
+                            <h4 class="font-bold text-[#A87954] mb-1">1. The Main Character (Ch 1)</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li>
+                                    How does Maleeka describe her skin color?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Pages 8-9</span>
+                                </li>
+                                <li>
+                                    Why does Maleeka wear clothes that belong to Charlese?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Pages 9-10</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 2 -->
+                        <div>
+                            <h4 class="font-bold text-[#A87954] mb-1">2. The Setting (Ch 2-3)</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li>
+                                    Is the school quiet or loud? Look for examples of teasing and fighting.
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Pages 8, 14</span>
+                                </li>
+                                <li>
+                                    What happens in the bathroom with Charlese and the other girls?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 14</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 3 -->
+                        <div>
+                            <h4 class="font-bold text-[#A87954] mb-1">3. The Face Activity (Ch 4)</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li>
+                                    Miss Saunders writes a question on the board. What is it?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 17</span>
+                                </li>
+                                <li>
+                                    How does Miss Saunders explain the white stain on her face?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Pages 18-19</span>
+                                </li>
+                                <li>
+                                    How does Maleeka answer the question about her own face?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 17</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 4 -->
+                        <div>
+                            <h4 class="font-bold text-[#A87954] mb-1">4. The Diary Assignment (Ch 5)</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li>
+                                    Why does Miss Saunders want the students to write a diary from the past?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 22</span>
+                                </li>
+                                <li>
+                                    Who is "Akeelma"?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 23</span>
+                                </li>
+                                <li>
+                                    Does Maleeka like writing the diary? Why?
+                                    <span class="text-xs bg-white border border-gray-200 text-[#78350F] px-2 py-0.5 rounded ml-2 font-semibold">Page 24</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
         </section>
 
         <!-- SECTION 1: Character Nexus -->
